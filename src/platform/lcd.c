@@ -9,13 +9,14 @@
 #include "hardware/pio.h"
 #include "lcd_spi.pio.h"
 #include "pico/stdlib.h"
+#include "board_config.h"
 
-#define LCD_PIO pio0
-#define LCD_SCK 10
-#define LCD_MOSI 11
-#define LCD_CS 13
-#define LCD_DC 14
-#define LCD_RST 15
+#define LCD_PIO PICOCALC_LCD_PIO
+#define LCD_SCK PICOCALC_LCD_SCK_GPIO
+#define LCD_MOSI PICOCALC_LCD_MOSI_GPIO
+#define LCD_CS PICOCALC_LCD_CS_GPIO
+#define LCD_DC PICOCALC_LCD_DC_GPIO
+#define LCD_RST PICOCALC_LCD_RST_GPIO
 #define LCD_W 320
 #define LCD_H 320
 #define LCD_SPI_HZ (25 * 1000 * 1000)

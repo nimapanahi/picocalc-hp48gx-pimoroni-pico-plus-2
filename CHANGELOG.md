@@ -1,6 +1,32 @@
 # Changelog
 
-## 2.0.0 - 2026-08-24
+## 2.0.0 - Pimoroni Pico Plus 2 port - 2026-08-30
+
+- Ports the complete HP48GX PicoCalc 2.0.0 feature set to the official Pico SDK
+  `pimoroni_pico_plus2_rp2350` and `pimoroni_pico_plus2_w_rp2350` targets.
+- Centralizes the unchanged ClockworkPi PicoCalc GPIO map behind a dedicated
+  RP2350B board boundary and rejects unrelated boards at configure time.
+- Uses each board definition's 16 MiB flash geometry for the final 256 KiB
+  state region. The onboard 8 MiB PSRAM, W radio, and non-W SP/CE interface
+  remain unused and isolated from PicoCalc signals.
+- Adds board-labeled template/installable UF2 workflows, dual-board CI,
+  deterministic duplicate ROM-free/private cross-builds, byte-for-byte local
+  ROM injection equivalence, and tracked-artifact ROM hygiene enforcement.
+- Adds first-class HP 48GX revision-P ROM validation and local UF2 injection
+  while retaining revision-R compatibility. Revision P passes boot, RPL
+  import/export and ROM garbage collection, prefix/library, calculator/CAS,
+  matrix, 2D/3D plotting, Android, and 1st Demo host profiles.
+- Replaces the hard-coded upper-left `HP48GX R` overlay with the model label
+  decoded from the installed ROM, displaying `HP 48GX P` or `HP 48GX R`.
+  The UI accepts a generic model label so later calculator cores can supply
+  identities such as `HP 50G 2.15` without another hard-coded overlay.
+- Retains and reruns the exact revision-R calculator/CAS/matrix/2D/3D,
+  Android control/grayscale, and 1st Demo graphics/audio capture profiles with
+  two freshly labeled validation videos. The Pico Plus 2 with revision-P ROM
+  has been physically validated by the project owner; Pico Plus 2 W remains
+  host- and cross-build-validated pending its separate device pass.
+
+## Upstream 2.0.0 baseline - 2026-08-24
 
 Feature-complete release of the project's planned native HP 48GX PicoCalc
 feature set. This status covers the emulator, input, display, sound, storage,

@@ -38,12 +38,16 @@ def drawtext(text: str, y: int, size: int) -> str:
     )
 
 
-def display_filter(version: str, label: str, detail: str) -> str:
+def display_filter(version: str, rom_revision: str, label: str,
+                   detail: str) -> str:
     return ",".join(
         [
             "scale=1048:512:flags=neighbor",
             "pad=1280:720:(ow-iw)/2:128:color=0x101820",
-            drawtext(f"HP48GX PicoCalc {version} | exact ROM R capture", 35, 30),
+            drawtext(
+                f"HP48GX PicoCalc {version} | exact ROM {rom_revision} capture",
+                35, 30,
+            ),
             drawtext(label, 82, 25),
             drawtext(detail, 662, 21),
             "format=yuv420p",
@@ -51,12 +55,13 @@ def display_filter(version: str, label: str, detail: str) -> str:
     )
 
 
-def make_title(path: Path, version: str, seconds: float) -> None:
+def make_title(path: Path, version: str, rom_revision: str,
+               seconds: float) -> None:
     filters = ",".join(
         [
             drawtext(f"HP48GX PicoCalc {version}", 205, 42),
             drawtext("Pre-flash graphics and audio validation", 280, 32),
-            drawtext("Exact revision-R ROM host capture", 340, 25),
+            drawtext(f"Exact revision-{rom_revision} ROM host capture", 340, 25),
             drawtext("Hardware panel and speaker remain the final check", 430, 21),
             "format=yuv420p",
         ]
@@ -71,14 +76,16 @@ def make_title(path: Path, version: str, seconds: float) -> None:
 
 
 def make_silent_segment(capture: Path, path: Path, start: int, count: int,
-                        fps: int, version: str, label: str, detail: str) -> None:
+                        fps: int, version: str, rom_revision: str,
+                        label: str, detail: str) -> None:
     duration = count / fps
     run(
         "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
         "-framerate", str(fps), "-start_number", str(start),
         "-i", str(capture / "frame-%05d.pgm"),
         "-f", "lavfi", "-i", f"anullsrc=r=44100:cl=mono:d={duration}",
-        "-frames:v", str(count), "-vf", display_filter(version, label, detail),
+        "-frames:v", str(count), "-vf",
+        display_filter(version, rom_revision, label, detail),
         "-c:v", "libx264", "-preset", "medium", "-crf", "18",
         "-c:a", "aac", "-b:a", "128k", "-shortest", str(path),
     )
@@ -123,7 +130,8 @@ def make_audio(path: Path, duration: float, offset: float,
 
 
 def make_demo_segment(capture: Path, path: Path, start: int, count: int,
-                      fps: int, version: str, work: Path) -> None:
+                      fps: int, version: str, rom_revision: str,
+                      work: Path) -> None:
     frames = read_csv(capture / "frames.csv")
     edges = read_csv(capture / "audio-edges.csv")
     duration = count / fps
@@ -139,7 +147,7 @@ def make_demo_segment(capture: Path, path: Path, start: int, count: int,
         "-i", str(capture / "frame-%05d.pgm"), "-i", str(audio),
         "-frames:v", str(count),
         "-vf", display_filter(
-            version,
+            version, rom_revision,
             "1st Demo: setup, beeper, scene changes, and wireframe animation",
             "Audio is reconstructed from captured calculator beeper transitions at 60 percent level",
         ),
@@ -154,6 +162,7 @@ def main() -> None:
     parser.add_argument("--demo-capture", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--version", required=True)
+    parser.add_argument("--rom-revision", choices=("P", "R"), default="R")
     args = parser.parse_args()
     if not shutil.which("ffmpeg"):
         raise SystemExit("ffmpeg is required")
@@ -169,16 +178,18 @@ def main() -> None:
         title = work / "00-title.mp4"
         android = work / "01-android.mp4"
         demo = work / "02-demo.mp4"
-        make_title(title, args.version, 3.0)
+        make_title(title, args.version, args.rom_revision, 3.0)
         make_silent_segment(
             args.android_capture, android, android_start,
             android_frames[-1][0] - android_start + 1, 12, args.version,
+            args.rom_revision,
             "Android 2.01: movement, ENTER+arrow dig chords, and clean scene cut",
             "Changed LCD frames from the same exact-ROM regression used for the UF2",
         )
         make_demo_segment(
             args.demo_capture, demo, demo_start,
-            demo_frames[-1][0] - demo_start + 1, 24, args.version, work,
+            demo_frames[-1][0] - demo_start + 1, 24, args.version,
+            args.rom_revision, work,
         )
         manifest = work / "segments.txt"
         manifest.write_text(

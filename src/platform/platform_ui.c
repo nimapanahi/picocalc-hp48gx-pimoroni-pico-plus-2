@@ -120,6 +120,7 @@ static bool s_battery_valid;
 static bool s_battery_charging;
 static bool s_battery_header_dirty;
 static uint8_t s_battery_percent;
+static char s_model_label[24] = "HP 48GX ?";
 static int s_nav_selected = 30; /* Start on 7, near the numeric-entry area. */
 static uint8_t s_prefix = PREFIX_BASE;
 static char s_status[48] = "ARROWS MOVE SPACE=KEY ENTER=ENTER";
@@ -331,7 +332,7 @@ static void draw_battery_header(void) {
 static void draw_static_ui(void) {
   lcd_fill(C_BG);
   lcd_fill_rect(0, 0, 320, 20, C_PANEL);
-  lcd_draw_text(5, 7, "HP48GX R", C_TEXT, C_PANEL, 1);
+  lcd_draw_text(5, 7, s_model_label, C_TEXT, C_PANEL, 1);
   draw_battery_header();
   draw_prefix_header();
 
@@ -339,6 +340,11 @@ static void draw_static_ui(void) {
   lcd_fill_rect(10, 22, HP48_LCD_RENDER_W, HP48_LCD_RENDER_H, C_LCD);
   lcd_fill_rect(0, 170, 320, 11, C_PANEL);
   draw_nav_keyboard();
+}
+
+void platform_ui_set_model_label(const char *label) {
+  if (!label || !label[0]) label = "HP 48GX ?";
+  snprintf(s_model_label, sizeof(s_model_label), "%s", label);
 }
 
 static void draw_status(void) {

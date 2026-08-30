@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Insert a user-supplied HP 48GX revision-R ROM into the ROM-free UF2."""
+"""Insert a user-supplied HP 48GX revision-P/R ROM into a ROM-free UF2."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ import hashlib
 import struct
 from pathlib import Path
 
-from prepare_rom import ROM_NIBBLES, TEMPLATE_MARKER, load_rom, rom_version, validate_crc
+from prepare_rom import ROM_NIBBLES, TEMPLATE_MARKER, load_rom, validate_gx_rom
 
 
 UF2_MAGIC_0 = 0x0A324655
@@ -56,17 +56,18 @@ def find_marker(blocks: list[bytearray], locations: dict[int, tuple[int, int]]) 
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Make an installable PicoCalc UF2 using your HP 48GX revision-R ROM."
+        description="Make an installable PicoCalc UF2 using an HP 48GX revision-P/R ROM."
     )
     parser.add_argument("template", type=Path, help="ROM-free hp48gx_picocalc_template.uf2")
-    parser.add_argument("rom", type=Path, help="gxrom-r, gxrom-r.zip contents, or gxrom-r.bz2")
+    parser.add_argument(
+        "rom", type=Path,
+        help="gxrom-p/gxrom-r, a matching ZIP, or a matching bzip2 file",
+    )
     parser.add_argument("output", type=Path, nargs="?", default=Path("hp48gx_picocalc.uf2"))
     args = parser.parse_args()
 
     rom = load_rom(args.rom)
-    version = rom_version(rom)
-    if rom[0x29] != 0 or version != "HP48-R" or not validate_crc(rom):
-        raise SystemExit("ROM validation failed: an intact HP 48GX revision-R image is required.")
+    version = validate_gx_rom(rom)
 
     blocks, locations = parse_blocks(args.template.read_bytes())
     rom_start = find_marker(blocks, locations)

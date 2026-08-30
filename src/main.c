@@ -11,6 +11,7 @@
 #include "port2_card.h"
 #include "rpl_object.h"
 #include "realtime_pacer.h"
+#include "rom_identity.h"
 #include "sound.h"
 #include "state.h"
 #include "storage.h"
@@ -135,6 +136,15 @@ int main(void) {
   stdio_init_all();
   printf("\n[HP48] PicoCalc HP 48GX %s starting\n", HP48GX_VERSION);
 
+  size_t rom_size = (size_t)(hp48_rom_end - hp48_rom);
+  char model_label[24] = "HP 48GX ?";
+  if (!hp48_rom_display_label(hp48_rom, rom_size, model_label,
+                              sizeof(model_label)))
+    printf("[HP48] Could not read the ROM model/revision label\n");
+  else
+    printf("[HP48] Loaded %s ROM\n", model_label);
+  platform_ui_set_model_label(model_label);
+
   /* Bring up the STM32 first because it owns the LCD backlight. */
   bool keyboard_ok = keyboard_init();
   printf("[HP48] Initializing ILI9488 LCD with PIO mode 3 at 25 MHz\n");
@@ -151,10 +161,9 @@ int main(void) {
   storage_init();
   printf("[HP48] Storage: %s\n", storage_status_label());
 
-  size_t rom_size = (size_t)(hp48_rom_end - hp48_rom);
   if (!hp48_core_init(hp48_rom, rom_size)) {
     printf("[HP48] ROM validation failed\n");
-    platform_ui_status("ROM INVALID: EXPECTED GX REV R");
+    platform_ui_status("ROM INVALID: EXPECTED GX REV P/R");
     while (true) tight_loop_contents();
   }
   printf("[HP48] ROM accepted; Saturn core initialized\n");

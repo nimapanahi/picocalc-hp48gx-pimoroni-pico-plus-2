@@ -10,6 +10,7 @@
 #include "hardware/sync.h"
 #include "held_keys.h"
 #include "pico/stdlib.h"
+#include "board_config.h"
 #include "picocalc_protocol.h"
 #include "platform_ui.h"
 #include "power_sequence.h"
@@ -18,9 +19,9 @@
 #include "state.h"
 #include "storage.h"
 
-#define KBD_I2C i2c1
-#define KBD_SDA 6
-#define KBD_SCL 7
+#define KBD_I2C PICOCALC_KBD_I2C
+#define KBD_SDA PICOCALC_KBD_SDA_GPIO
+#define KBD_SCL PICOCALC_KBD_SCL_GPIO
 #define KBD_ADDR 0x1f
 #define KBD_FIFO 0x09
 #define KBD_VERSION 0x01

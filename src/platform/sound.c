@@ -5,9 +5,8 @@
 #include "pico/stdlib.h"
 #include "pico/time.h"
 #include "sound_timing.h"
+#include "board_config.h"
 
-#define PICOCALC_AUDIO_LEFT_GPIO 26u
-#define PICOCALC_AUDIO_RIGHT_GPIO 27u
 #define AUDIO_PWM_WRAP 255u
 #define AUDIO_LEVEL_LOW 104u
 #define AUDIO_LEVEL_HIGH 152u

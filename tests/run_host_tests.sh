@@ -26,6 +26,14 @@ common_sources=(
 "$test_dir/core_smoke"
 
 "${CC:-cc}" -std=c11 -O2 -Wall -Wextra -Werror \
+  -I"$project_dir/src/core" \
+  "$project_dir/tests/rom_identity_test.c" \
+  "$project_dir/src/core/rom_identity.c" \
+  -o "$test_dir/rom_identity_test"
+
+"$test_dir/rom_identity_test"
+
+"${CC:-cc}" -std=c11 -O2 -Wall -Wextra -Werror \
   -I"$project_dir/src/platform" \
   "$project_dir/tests/power_sequence_test.c" \
   "$project_dir/src/platform/power_sequence.c" \
@@ -101,11 +109,13 @@ cp "$project_dir/samples/PICOCALC.48G" \
 
 python3 -m py_compile "$project_dir/tools/prepare_rom.py" \
   "$project_dir/tools/make_uf2.py" \
+  "$project_dir/tools/check_rom_hygiene.py" \
   "$project_dir/tools/make_sample_objects.py" \
   "$project_dir/tools/make_validation_video.py" \
   "$project_dir/tools/make_calculator_validation_video.py"
 python3 "$project_dir/tools/make_sample_objects.py" \
   "$test_dir/PICOCALC.48G"
 cmp "$project_dir/samples/PICOCALC.48G" "$test_dir/PICOCALC.48G"
+python3 "$project_dir/tools/check_rom_hygiene.py" --root "$project_dir"
 
-echo "Host core, ordered HP prefixes, context-aware keyboard navigation, RPL object transfer, FatFs inbox/outbox, Port 1/2 persistence and recovery, sample HP file, packed virtual cards, realtime pacing, queued display, sound hook, power-sequence, battery protocol, and Python tool checks passed."
+echo "Host core, ROM-derived model label, ordered HP prefixes, context-aware keyboard navigation, RPL object transfer, FatFs inbox/outbox, Port 1/2 persistence and recovery, sample HP file, packed virtual cards, realtime pacing, queued display, sound hook, power-sequence, battery protocol, and Python tool checks passed."

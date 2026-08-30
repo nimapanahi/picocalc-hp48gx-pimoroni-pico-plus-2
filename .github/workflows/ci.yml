@@ -16,6 +16,16 @@ jobs:
         run: ./tests/run_host_tests.sh
 
   pico-template:
+    env:
+      SOURCE_DATE_EPOCH: 1700000000
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - board: pimoroni_pico_plus2_rp2350
+            slug: pico_plus_2
+          - board: pimoroni_pico_plus2_w_rp2350
+            slug: pico_plus_2_w
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -31,6 +41,13 @@ jobs:
       - name: Install ARM build tools
         run: sudo apt-get update && sudo apt-get install -y cmake ninja-build gcc-arm-none-eabi
       - name: Configure ROM-free firmware
-        run: cmake -S . -B build-ci -G Ninja -DPICO_SDK_PATH="$GITHUB_WORKSPACE/pico-sdk" -DROM_TEMPLATE_BUILD=ON
+        run: >-
+          cmake -S . -B build-ci -G Ninja
+          -DPICO_SDK_PATH="$GITHUB_WORKSPACE/pico-sdk"
+          -DPICO_BOARD="${{ matrix.board }}"
+          -DROM_TEMPLATE_BUILD=ON
+          -DHP48_BUILD_UNIX_TIME=1700000000
       - name: Build ROM-free firmware
         run: cmake --build build-ci
+      - name: Verify named board artifact
+        run: test -f "build-ci/hp48gx_picocalc_${{ matrix.slug }}.uf2"

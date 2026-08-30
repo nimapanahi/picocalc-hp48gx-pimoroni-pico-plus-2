@@ -1,11 +1,17 @@
-# HP 48GX revision R emulator for PicoCalc
+# HP 48GX revision P/R emulator for PicoCalc — Pimoroni Pico Plus 2 port
 
-[![CI](https://github.com/nimapanahi/picocalc-hp48gx/actions/workflows/ci.yml/badge.svg)](https://github.com/nimapanahi/picocalc-hp48gx/actions/workflows/ci.yml)
+[![CI](https://github.com/nimapanahi/picocalc-hp48gx-pimoroni-pico-plus-2/actions/workflows/ci.yml/badge.svg)](https://github.com/nimapanahi/picocalc-hp48gx-pimoroni-pico-plus-2/actions/workflows/ci.yml)
 
-Current stable version: **2.0.0** (`v2.0.0`)
+Current Pimoroni port release: **2.0.0** (`v2.0.0`), preserving the upstream
+2.0.0 feature baseline on the new hardware targets.
 
-This is a standalone native emulator for a ClockworkPi PicoCalc fitted with the
-standard Raspberry Pi Pico 2 W. It runs the public HP 48GX revision-R ROM,
+This independent project is derived from the public
+[`picocalc-hp48gx` v2.0.0](https://github.com/nimapanahi/picocalc-hp48gx/tree/v2.0.0)
+and keeps that repository configured as fetch-only `upstream`.
+
+This is the dedicated hardware port of HP48GX PicoCalc 2.0.0 for a ClockworkPi
+PicoCalc fitted with either a **Pimoroni Pico Plus 2** or **Pimoroni Pico Plus
+2 W**. It runs either the public HP 48GX revision-P or revision-R ROM,
 drives the PicoCalc's 320×320 LCD directly, and draws a navigable HP 48GX-style
 full 49-key keyboard below the calculator display. The PicoCalc arrow pad moves a visible
 highlight like a finger, Space presses the highlighted HP key, and physical
@@ -14,44 +20,52 @@ does not require PSRAM, MicroPython, Picoware, Wi-Fi, or an SD card to run.
 Version 2.0 adds optional SD-card storage, native sound, Port 1/2 card support,
 temporal grayscale, and the completed physical/drawn-keyboard workflow.
 
-> **Release status:** 2.0.0 is feature complete for the project's planned main
-> feature set. It is not universally compatible with every HP 48 third-party
-> game or application. See [game compatibility tests](docs/GAME_TESTS.md) for
-> confirmed successes and known failures before installing a specific title.
+> **Release status:** 2.0.0 preserves the upstream 2.0.0 feature-complete
+> baseline on the Pimoroni Pico Plus 2 family. The Pico Plus 2 with revision-P
+> ROM has been physically validated; Pico Plus 2 W still requires its separate
+> device pass. The emulator is not universally compatible with every HP 48
+> third-party game or application. See [game compatibility tests](docs/GAME_TESTS.md)
+> for confirmed successes and known failures before installing a specific title.
 
 > Naming note: HP made the **48GX** and the **49G**, but no model named 49GX.
-> ROM revision R is the final HP 48G/GX ROM, and the embedded version text is
-> `HP48-R`. This project therefore emulates the HP 48GX revision R.
+> ROM revisions P (`HP48-P`) and R (`HP48-R`) are both supported. Revision P
+> matches an earlier production HP 48GX, while revision R is the final HP
+> 48G/GX ROM. The selected ROM remains entirely user-supplied.
 
 ## Make your installable UF2 (no compiler needed)
 
-The included `hp48gx_picocalc_template.uf2` deliberately contains **no HP
+The two board-labeled `*_template.uf2` files deliberately contain **no HP
 ROM**. The small builder validates your ROM's model, revision, size, and
 internal CRC before inserting it locally. Your ROM is not uploaded anywhere.
 
-You need Python 3 and your `gxrom-r` file. Packed 512 KiB files, unpacked 1 MiB
-nibble files, `.bz2`, and the usual `gxrom-r.zip` download are accepted.
+You need Python 3 and your `gxrom-p` or `gxrom-r` file. Packed 512 KiB files,
+unpacked 1 MiB nibble files, `.bz2`, and the usual matching ZIP downloads are
+accepted. Other HP 48 revisions and HP 49/50 ROMs are rejected.
 
 ### Windows
 
-Drag the ROM file onto `MAKE_FIRMWARE.bat`.
+Drag the ROM file onto the batch file matching the installed board:
+`MAKE_FIRMWARE_PICO_PLUS_2.bat` or `MAKE_FIRMWARE_PICO_PLUS_2_W.bat`.
 
 ### Linux or macOS
 
 ```sh
 chmod +x make_firmware.sh
-./make_firmware.sh /full/path/to/gxrom-r.zip
+./make_firmware.sh pico-plus-2 /full/path/to/gxrom-p.zip
+# or: ./make_firmware.sh pico-plus-2-w /full/path/to/gxrom-r.zip
 ```
 
-Either method creates `hp48gx_picocalc.uf2` beside the scripts. Do not flash
-the file named `template`; only flash the newly created file.
+Either method creates a board-labeled installable UF2 beside the scripts. Do
+not flash a file whose name contains `template`; only flash the newly created
+`hp48gx_picocalc_pico_plus_2.uf2` or
+`hp48gx_picocalc_pico_plus_2_w.uf2` matching the installed board.
 
 ## Install on the PicoCalc
 
 1. Power the PicoCalc off and disconnect USB.
-2. Hold the Pico 2 W's **BOOTSEL** button while connecting it to your computer.
+2. Hold the Pimoroni board's **BOOT** button while connecting it to your computer.
 3. Release BOOTSEL when the `RP2350` USB drive appears.
-4. Copy `hp48gx_picocalc.uf2` to that drive. It will reboot automatically.
+4. Copy the matching board-labeled installable UF2 to that drive. It will reboot automatically.
 
 After reboot, allow about three seconds for the PicoCalc keyboard controller to
 start. The firmware explicitly turns the LCD backlight on, resets and validates
@@ -87,7 +101,8 @@ a monochrome title or game-over screen cannot retain the previous playfield as
 a background artifact. WarioLandHP 2.0 reaches gameplay in the corrected exact-ROM test;
 WarioLandHP 3.1 remains a known core compatibility failure.
 
-This is native firmware, so installing it replaces Picoware on the Pico 2 W.
+This is native firmware, so installing it replaces any firmware already on the
+Pimoroni board.
 Your Picoware files on the SD card are untouched. To return to Picoware, flash
 its UF2 again.
 
@@ -208,8 +223,8 @@ appear after power or charging changes.
 ## State and storage
 
 The full Saturn CPU state and 128 KiB GX built-in RAM are restored automatically after
-a manual save or Save-and-OFF. The state occupies the last 256 KiB of the Pico
-2 W's 4 MiB flash and is tied to the exact ROM. Saving happens only when you
+a manual save or Save-and-OFF. The state occupies the last 256 KiB of the
+Pimoroni board's 16 MiB flash and is tied to the exact ROM. Saving happens only when you
 request it, avoiding unnecessary flash wear. Reflashing the firmware may erase
 the saved state.
 
@@ -253,7 +268,7 @@ The individual-file path is separate from the native card-image path. It
 validates object boundaries before committing and streams data directly
 between the SD card and HP temporary memory to conserve RP2350 SRAM. The
 firmware imports binary objects only; it does not compile plain-text UserRPL.
-If the object does not initially fit, the firmware asks the stock revision-R
+If the object does not initially fit, the firmware asks the stock revision-P/R
 ROM to garbage-collect unused temporary objects once before reporting that HP
 memory is full. The complete CPU and scheduler state is restored afterward.
 For a first hardware check, `samples/PICOCALC.48G` is a safe string object that
@@ -332,15 +347,21 @@ infrared, plain-text UserRPL compilation, or an on-screen file-picker dialog.
 Individual files are selected
 with Ctrl+F7 and transferred with Ctrl+F8/F9; the complete native Port 2 image
 remains available as a second storage workflow.
-The Wi-Fi radio is unused. This build has been cross-compiled for `pico2_w`,
-the UF2 metadata has been inspected, and the real revision-R ROM completed a
-10.24-million-instruction boot smoke test with its LCD on and no illegal
-instruction. A second real-ROM regression proves the exact Kahla directory
+The Pico Plus 2 W radio and both boards' 8 MiB PSRAM are intentionally unused;
+the complete emulator fits in internal SRAM. This port is cross-built for the
+official Pico SDK boards `pimoroni_pico_plus2_rp2350` and
+`pimoroni_pico_plus2_w_rp2350`,
+the UF2 metadata has been inspected, and exact revision-P and revision-R ROMs
+complete a 10.24-million-instruction boot smoke test with the LCD on and no
+illegal instruction. Revision P additionally passes RPL import/export and ROM
+garbage collection, prefixes and library menus, CAS, matrices, HP TEACH 2D/3D
+plotting, Android controls/grayscale, and 1st Demo graphics/audio. A second
+real-ROM regression proves the exact Kahla directory
 changes stack depth from 0 to 1, remains present after another ROM key, stores
 as `KAH`, opens through `VAR`, launches `Kala`, draws the game, and produces
 sound. Exact-ROM tests also run Pac Man GX and AstroNUT directories for 20
 seconds each and install/launch the GX-converted Frog48 library from Port 1.
-An exact `TETRISGX.LIB` regression reproduces revision R's fatal
+An exact revision-R `TETRISGX.LIB` regression reproduces revision R's fatal
 loop from covered Port 2 and verifies that the same library installs and
 launches without that loop from the packed Port 1 compatibility card.
 Exact-ROM tests supplement, but do not replace, physical PicoCalc testing of
@@ -348,7 +369,7 @@ each candidate's panel timing, keyboard controller, SD card, and audio path.
 
 ## If the display is blank
 
-- Confirm you flashed `hp48gx_picocalc.uf2`, not the ROM-free file whose name
+- Confirm you flashed the installable UF2 matching the installed board, not the ROM-free file whose name
   contains `template`.
 - Power the PicoCalc fully off for ten seconds, then start it and wait five
   seconds. The firmware briefly shows `HP48GX 2.0.0`, then the drawn
@@ -367,13 +388,15 @@ Pi Pico SDK 2.3.0. Initialize the pinned SD-card dependency, set
 
 ```sh
 git submodule update --init --recursive
-./build.sh /full/path/to/gxrom-r.zip
+./build.sh pico-plus-2 /full/path/to/gxrom-p.zip
+# or: ./build.sh pico-plus-2-w /full/path/to/gxrom-r.zip
 ```
 
-The result is `build/hp48gx_picocalc.uf2`. The configuration targets
-`pico2_w`, runs the RP2350 at its stock 150 MHz, and reserves the final 256 KiB
-of flash for state. The 2.0.0 test build uses 430,560 bytes of static
-SRAM and 1,241,300 bytes of flash including the 1 MiB unpacked ROM.
+The result is under `build-pico-plus-2/` or `build-pico-plus-2-w/` with a
+matching board label. The RP2350 runs at its stock 150 MHz and the final
+256 KiB of the detected 16 MiB flash is reserved for state. See
+[`docs/HARDWARE.md`](docs/HARDWARE.md) for board selection, the complete pin
+map, flash/PSRAM assumptions, and compatibility risks.
 
 ## License and provenance
 

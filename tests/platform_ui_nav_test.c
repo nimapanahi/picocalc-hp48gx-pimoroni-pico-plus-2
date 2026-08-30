@@ -13,6 +13,7 @@ static uint8_t s_last_lcd_bitmap[64][17];
 static uint8_t s_last_lcd_plane_a[64][17];
 static uint8_t s_last_lcd_plane_b[64][17];
 static bool s_lcd_bitmap_busy;
+static char s_last_model_label[24];
 
 void lcd_init(void) {}
 void lcd_fill(uint32_t rgb) { (void)rgb; }
@@ -22,7 +23,11 @@ void lcd_fill_rect(int x, int y, int w, int h, uint32_t rgb) {
 }
 void lcd_draw_text(int x, int y, const char *text, uint32_t fg, uint32_t bg,
                    int scale) {
-  (void)x; (void)y; (void)text; (void)fg; (void)bg; (void)scale;
+  (void)fg; (void)bg; (void)scale;
+  if (x == 5 && y == 7) {
+    strncpy(s_last_model_label, text, sizeof(s_last_model_label) - 1u);
+    s_last_model_label[sizeof(s_last_model_label) - 1u] = '\0';
+  }
 }
 void lcd_draw_hp48_bitmap(int x, int y, const uint8_t bitmap[64][17],
                           uint32_t ink, uint32_t paper) {
@@ -52,6 +57,10 @@ static bool last_grayscale_pair_is(const uint8_t first[64][17],
 }
 
 int main(void) {
+  platform_ui_set_model_label("HP 48GX P");
+  platform_ui_init();
+  assert(strcmp(s_last_model_label, "HP 48GX P") == 0);
+
   platform_ui_set_arrow_key_mode(true);
   platform_ui_set_arrow_key_mode(false);
   /* Selection starts on 7. The nearest row above contains the wide ENTER key,

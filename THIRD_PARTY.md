@@ -60,8 +60,23 @@ The firmware targets the official Pico SDK 2.3.0:
 
 The SDK itself is not included in this package.
 
+The two supported board definitions are maintained in that SDK:
+
+- `pimoroni_pico_plus2_rp2350`
+- `pimoroni_pico_plus2_w_rp2350`
+
+Board specifications and schematics are also published by Pimoroni:
+
+- <https://shop.pimoroni.com/products/pimoroni-pico-plus-2>
+- <https://shop.pimoroni.com/products/pimoroni-pico-plus-2-w>
+
 ## HP 48GX ROM
 
 No Hewlett-Packard ROM data is included. The ROM-free UF2 contains a plainly
 identifiable dummy marker and filler. `tools/make_uf2.py` validates and inserts
-the end user's own revision-R image locally.
+the end user's own revision-P or revision-R image locally.
+
+The accepted ROM revisions are documented by the HP Calculator Archive:
+
+- [HP 48GX revision P](https://www.hpcalc.org/details/4369)
+- [HP 48GX revision R](https://www.hpcalc.org/details/4368)

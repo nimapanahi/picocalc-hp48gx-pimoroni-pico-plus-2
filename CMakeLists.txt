@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.13)
 
-set(PICO_BOARD pico2_w CACHE STRING "Target board")
+set(PICO_BOARD pimoroni_pico_plus2_rp2350 CACHE STRING "Target board")
 include(pico_sdk_import.cmake)
 
 project(hp48gx_picocalc C CXX ASM)
@@ -9,6 +9,24 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 
 pico_sdk_init()
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
+
+set(HP48_SUPPORTED_BOARDS
+  pimoroni_pico_plus2_rp2350
+  pimoroni_pico_plus2_w_rp2350
+)
+if(PICO_BOARD STREQUAL "pimoroni_pico_plus2_rp2350")
+  set(HP48_BOARD_SLUG "pico_plus_2")
+  set(HP48_BOARD_DISPLAY "Pimoroni Pico Plus 2")
+elseif(PICO_BOARD STREQUAL "pimoroni_pico_plus2_w_rp2350")
+  set(HP48_BOARD_SLUG "pico_plus_2_w")
+  set(HP48_BOARD_DISPLAY "Pimoroni Pico Plus 2 W")
+else()
+  list(JOIN HP48_SUPPORTED_BOARDS ", " HP48_SUPPORTED_BOARDS_TEXT)
+  message(FATAL_ERROR
+    "Unsupported PICO_BOARD='${PICO_BOARD}'. This hardware port supports only: "
+    "${HP48_SUPPORTED_BOARDS_TEXT}")
+endif()
+message(STATUS "HP48GX PicoCalc hardware target: ${HP48_BOARD_DISPLAY}")
 
 if(NOT EXISTS "${CMAKE_SOURCE_DIR}/third_party/pico-fatfs-sd/src/CMakeLists.txt")
   message(FATAL_ERROR
@@ -19,7 +37,9 @@ add_subdirectory(third_party/pico-fatfs-sd/src
 
 if(NOT ROM_TEMPLATE_BUILD)
   if(NOT HP48_ROM)
-    message(FATAL_ERROR "Pass your HP 48GX revision-R ROM with -DHP48_ROM=/full/path/to/gxrom-r")
+    message(FATAL_ERROR
+      "Pass an HP 48GX revision-P or revision-R ROM with "
+      "-DHP48_ROM=/full/path/to/gxrom-p-or-r")
   endif()
   get_filename_component(HP48_ROM_ABS "${HP48_ROM}" ABSOLUTE)
   if(NOT EXISTS "${HP48_ROM_ABS}")
@@ -28,8 +48,8 @@ if(NOT ROM_TEMPLATE_BUILD)
 endif()
 
 set(GENERATED_DIR "${CMAKE_BINARY_DIR}/generated")
-set(ROM_BIN "${GENERATED_DIR}/hp48gx_r.unpacked.bin")
-set(ROM_ASM "${GENERATED_DIR}/hp48gx_r_blob.S")
+set(ROM_BIN "${GENERATED_DIR}/hp48gx.unpacked.bin")
+set(ROM_ASM "${GENERATED_DIR}/hp48gx_rom_blob.S")
 if(ROM_TEMPLATE_BUILD)
   add_custom_command(
     OUTPUT "${ROM_BIN}" "${ROM_ASM}"
@@ -66,6 +86,7 @@ add_executable(hp48gx_picocalc
   src/core/emulate.c
   src/core/memory.c
   src/core/register.c
+  src/core/rom_identity.c
   src/core/rpl_object.c
   src/core/timer.c
   src/platform/keyboard.c
@@ -90,7 +111,7 @@ target_include_directories(hp48gx_picocalc PRIVATE
 )
 target_compile_definitions(hp48gx_picocalc PRIVATE
   BUILD_UNIX_TIME=${BUILD_UNIX_TIME}
-  PICO_FLASH_SIZE_BYTES=4194304
+  HP48_PIMORONI_PICO_PLUS_2_PORT=1
 )
 target_compile_options(hp48gx_picocalc PRIVATE
   -O3 -ffunction-sections -fdata-sections
@@ -114,4 +135,7 @@ pico_generate_pio_header(hp48gx_picocalc
 
 pico_enable_stdio_usb(hp48gx_picocalc 1)
 pico_enable_stdio_uart(hp48gx_picocalc 0)
+set_target_properties(hp48gx_picocalc PROPERTIES
+  OUTPUT_NAME "hp48gx_picocalc_${HP48_BOARD_SLUG}"
+)
 pico_add_extra_outputs(hp48gx_picocalc)

@@ -10,6 +10,7 @@
 #include "hardware/sync.h"
 #include "pico/stdlib.h"
 #include "port2_card.h"
+#include "board_config.h"
 
 #define STATE_FLASH_OFFSET (PICO_FLASH_SIZE_BYTES - 0x40000u)
 #define STATE_HEADER_BYTES 0x1000u

@@ -5,6 +5,7 @@
 #include <stdint.h>
 
 void platform_ui_init(void);
+void platform_ui_set_model_label(const char *label);
 void platform_ui_present_lcd(const uint8_t bitmap[64][17], uint8_t annunciators,
                              bool lcd_on, uint8_t contrast,
                              bool grayscale_hint, uint64_t capture_us);

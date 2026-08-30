@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate an HP 48GX revision-R ROM and emit an unpacked Saturn nibble blob."""
+"""Validate an HP 48GX revision-P/R ROM and emit unpacked Saturn nibbles."""
 
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ ROM_NIBBLES = 0x100000
 PACKED_BYTES = ROM_NIBBLES // 2
 VERSION_ADDR = 0x7FFBF
 TEMPLATE_MARKER = b"HP48GX_PICOCALC_ROM_TEMPLATE_V1!"
+SUPPORTED_GX_VERSIONS = frozenset(("HP48-P", "HP48-R"))
 
 
 def load_rom(path: Path) -> bytes:
@@ -70,6 +71,25 @@ def validate_crc(rom: bytes) -> bool:
     return True
 
 
+def validate_gx_rom(rom: bytes) -> str:
+    """Return the supported GX revision or stop with a precise diagnostic."""
+    version = rom_version(rom)
+    if rom[0x29] != 0:
+        raise SystemExit(
+            "This image identifies as an HP 48S/SX ROM, not an HP 48G/GX ROM."
+        )
+    if version not in SUPPORTED_GX_VERSIONS:
+        supported = ", ".join(sorted(SUPPORTED_GX_VERSIONS))
+        raise SystemExit(
+            f"Unsupported HP 48GX ROM revision {version!r}; expected one of: {supported}."
+        )
+    if not validate_crc(rom):
+        raise SystemExit(
+            "The ROM's internal CRC check failed; the image is corrupt or modified."
+        )
+    return version
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--template", action="store_true", help=argparse.SUPPRESS)
@@ -87,13 +107,7 @@ def main() -> None:
         if args.input is None:
             raise SystemExit("A ROM path is required.")
         rom = load_rom(args.input)
-        version = rom_version(rom)
-        if rom[0x29] != 0:
-            raise SystemExit("This image identifies as an HP 48S/SX ROM, not an HP 48G/GX ROM.")
-        if version != "HP48-R":
-            raise SystemExit(f"Expected HP 48GX ROM revision R; detected revision {version!r}.")
-        if not validate_crc(rom):
-            raise SystemExit("The ROM's internal CRC check failed; the image is corrupt or modified.")
+        version = validate_gx_rom(rom)
 
     args.output_bin.parent.mkdir(parents=True, exist_ok=True)
     args.output_bin.write_bytes(rom)

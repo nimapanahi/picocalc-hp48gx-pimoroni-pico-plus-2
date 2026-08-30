@@ -2,7 +2,8 @@
 
 ## Version 2.0.0
 
-The PicoCalc SD socket is connected to the Pico 2 W through SPI0:
+The PicoCalc SD socket is connected to either supported Pimoroni board through
+the standard Pico-footprint SPI0 pins:
 
 | Signal | GPIO |
 |---|---:|
@@ -65,7 +66,7 @@ binary object convention as established desktop HP emulators. It streams
 between FatFs and HP temporary-object memory instead of allocating a second
 object-sized RP2350 buffer. A malformed or incomplete import rolls the RPL
 allocation back before returning an error. If the object does not initially
-fit, the stock revision-R `=GARBAGECOL` routine is allowed one bounded pass.
+fit, the stock revision-P/R `=GARBAGECOL` routine is allowed one bounded pass.
 The emulator restores every Saturn register and its scheduler position after
 the pass, retaining only the ROM's intended HP RAM compaction. If the object
 still does not fit, the transfer is rejected without changing the stack.

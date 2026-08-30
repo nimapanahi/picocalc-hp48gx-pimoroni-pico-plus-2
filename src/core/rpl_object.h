@@ -37,7 +37,7 @@ typedef struct {
   bool active;
 } hp48_rpl_export_t;
 
-/* Run the revision-R ROM's own =GARBAGECOL entry while preserving the exact
+/* Run the revision-P/R ROM's own =GARBAGECOL entry while preserving the exact
  * emulated CPU/register state. HP RAM compaction is intentionally retained. */
 bool hp48_rpl_collect_garbage(void);
 

@@ -8,12 +8,8 @@
 #include "hw_config.h"
 #include "sd_card.h"
 #include "version.h"
+#include "board_config.h"
 
-#define PICOCALC_SD_MISO_GPIO 16u
-#define PICOCALC_SD_CS_GPIO 17u
-#define PICOCALC_SD_SCK_GPIO 18u
-#define PICOCALC_SD_MOSI_GPIO 19u
-#define PICOCALC_SD_DETECT_GPIO 22u
 #define PICOCALC_SD_BAUD_RATE 12500000u
 
 #define HP48_SD_ROOT "0:/HP48GX"
@@ -25,7 +21,7 @@
 #define HP48_OUTBOX_DIR HP48_PROGRAMS_DIR "/OUTBOX"
 
 static spi_t s_sd_spi = {
-    .hw_inst = spi0,
+    .hw_inst = PICOCALC_SD_SPI,
     .miso_gpio = PICOCALC_SD_MISO_GPIO,
     .mosi_gpio = PICOCALC_SD_MOSI_GPIO,
     .sck_gpio = PICOCALC_SD_SCK_GPIO,

@@ -44,7 +44,7 @@ def drawtext(text: str, y: int, size: int) -> str:
     )
 
 
-def display_filter(version: str, label: str, detail: str,
+def display_filter(version: str, rom_revision: str, label: str, detail: str,
                    frame_count: int, hold: float) -> str:
     return ",".join(
         [
@@ -52,7 +52,10 @@ def display_filter(version: str, label: str, detail: str,
             "setpts=PTS-STARTPTS",
             "scale=1048:512:flags=neighbor",
             "pad=1280:720:(ow-iw)/2:128:color=0x101820",
-            drawtext(f"HP48GX PicoCalc {version} | exact ROM R capture", 35, 30),
+            drawtext(
+                f"HP48GX PicoCalc {version} | exact ROM {rom_revision} capture",
+                35, 30,
+            ),
             drawtext(label, 82, 25),
             drawtext(detail, 662, 20),
             f"tpad=stop_mode=clone:stop_duration={hold}",
@@ -136,7 +139,8 @@ def make_audio(path: Path, start: int, end: int, fps: int, hold: float,
 
 
 def make_segment(capture: Path, path: Path, start: int, end: int, fps: int,
-                 version: str, label: str, detail: str, hold: float,
+                 version: str, rom_revision: str, label: str, detail: str,
+                 hold: float,
                  frames: list[tuple[int, int, int]],
                  edges: list[tuple[int, int, int]], work: Path) -> None:
     count = end - start + 1
@@ -147,7 +151,9 @@ def make_segment(capture: Path, path: Path, start: int, end: int, fps: int,
         "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
         "-framerate", str(fps), "-start_number", str(start),
         "-i", str(capture / "frame-%05d.pgm"), "-i", str(audio),
-        "-vf", display_filter(version, label, detail, count, hold),
+        "-vf", display_filter(
+            version, rom_revision, label, detail, count, hold
+        ),
         "-t", f"{duration:.6f}", "-c:v", "libx264", "-preset", "medium",
         "-crf", "18", "-c:a", "aac", "-b:a", "128k", "-shortest",
         str(path),
@@ -159,6 +165,7 @@ def main() -> None:
     parser.add_argument("--capture", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--version", required=True)
+    parser.add_argument("--rom-revision", choices=("P", "R"), default="R")
     args = parser.parse_args()
     if not shutil.which("ffmpeg"):
         raise SystemExit("ffmpeg is required")
@@ -187,7 +194,7 @@ def main() -> None:
          "HP TEACH equations ONE through FOUR in radians", 2.0),
         ("parametric_surface_start", "parametric_surface_result", 18,
          "Plot 2/2: 3D parametric surface",
-         "HP TEACH PR-SURFACE example, rendered by revision-R ROM", 2.0),
+         "HP TEACH PR-SURFACE example, rendered by the selected HP ROM", 2.0),
     ]
 
     with tempfile.TemporaryDirectory(prefix="hp48-calculator-video.") as temporary:
@@ -217,7 +224,8 @@ def main() -> None:
             clip = work / f"{part_number:02d}-capture.mp4"
             make_segment(
                 args.capture, clip, start, markers[end_label], fps,
-                args.version, label, detail, hold, frames, edges, work,
+                args.version, args.rom_revision, label, detail, hold,
+                frames, edges, work,
             )
             parts.append(clip)
             part_number += 1

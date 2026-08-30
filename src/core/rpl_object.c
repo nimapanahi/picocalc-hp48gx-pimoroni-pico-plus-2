@@ -5,7 +5,7 @@
 
 #include "hp48_emu.h"
 
-/* HP 48G/GX System RPL variables in revision-R system RAM. */
+/* Stable HP 48G/GX System RPL variables used by revisions P and R. */
 #define TEMPTOP  0x806eeu
 #define RSKTOP   0x806f3u
 #define DSKTOP   0x806f8u
